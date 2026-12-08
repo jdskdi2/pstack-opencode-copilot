@@ -7,12 +7,6 @@
     "name": "Michael Denyer",
     "url": "https://github.com/michael-denyer"
   },
-  "contributors": [
-    {
-      "name": "jdskdi2",
-      "url": "https://github.com/jdskdi2"
-    }
-  ],
   "homepage": "https://github.com/jdskdi2/pstack-opencode-copilot",
   "repository": "https://github.com/jdskdi2/pstack-opencode-copilot",
   "license": "MIT",

@@ -122,9 +122,9 @@ copilot plugin marketplace add jdskdi2/pstack-opencode-copilot
 copilot plugin install pstack@pstack-opencode-copilot
 ```
 
-- 마켓플레이스 이름은 저장소 이름과 같습니다(`pstack-opencode-copilot`). 플러그인 이름은 `pstack`입니다.
+- 마켓플레이스 이름은 `marketplace.json`의 `name` 필드에서 옵니다(저장소 이름과 같게 두었습니다). 플러그인 이름은 `pstack`입니다.
 - 설치 후 **새 세션**을 시작해야 훅이 로드됩니다.
-- 로컬 체크아웃을 시험하려면 `copilot plugin marketplace add /absolute/path/to/pstack-opencode-copilot`처럼 경로를 넘깁니다. **(미확인: 로컬 마켓 경로 지원 범위)**
+- 로컬 체크아웃을 시험하려면 `copilot plugin marketplace add /absolute/path/to/pstack-opencode-copilot`처럼 경로를 넘깁니다. `copilot plugin marketplace add`는 로컬 디렉터리·Git URL·`owner/repo#ref`를 모두 받습니다.
 
 ### 2.2 설치 확인
 
@@ -132,7 +132,7 @@ copilot plugin install pstack@pstack-opencode-copilot
 copilot plugin list
 ```
 
-설치 경로는 `${COPILOT_HOME:-~/.copilot}/installed-plugins/pstack-opencode-copilot/pstack`입니다(마켓플레이스 이름이 디렉터리 이름이 됩니다).
+설치 경로는 `${COPILOT_HOME:-~/.copilot}/installed-plugins/pstack-opencode-copilot/pstack`입니다(마켓플레이스 이름/플러그인 이름 순).
 
 세션에서 다음을 확인합니다.
 
@@ -369,8 +369,12 @@ opencode plugin remove 'github:jdskdi2/pstack-opencode-copilot#main'
 **Copilot**
 
 ```bash
-copilot plugin update pstack@pstack-opencode-copilot   # 명령 이름은 CLI 버전에 따라 다를 수 있음 (미확인)
-copilot plugin uninstall pstack@pstack-opencode-copilot
+copilot plugin update pstack
+copilot plugin uninstall pstack
 ```
+
+- `copilot plugin update pstack`은 이름으로 갱신합니다(`--all`은 전체).
+- `copilot plugin uninstall pstack`은 설치를 제거합니다. 마켓플레이스까지 지우려면 먼저 플러그인을 지운 뒤 `copilot plugin marketplace remove pstack-opencode-copilot`을 실행합니다.
+- 플러그인을 끄기만 하려면 `copilot plugin disable pstack`(다시 켜기: `copilot plugin enable pstack`).
 
 제거 후에도 `~/.copilot/pstack-models.md`와 `~/.config/opencode/pstack-models.md`는 남습니다. 모델 선택을 지우고 싶으면 직접 삭제하세요.

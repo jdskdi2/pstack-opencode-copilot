@@ -91,7 +91,8 @@ poteto-mode로 페이지를 바꿀 때 검색 필터가 초기화되는 버그�
 │   ├── opencode-pstack-models.md ← OpenCode 역할별 모델 시트
 │   └── copilot-pstack-models.md  ← Copilot 역할별 모델 시트
 ├── package.json                  ← OpenCode 2 진입점: exports["./server"]
-├── .claude-plugin/marketplace.json ← Copilot 마켓플레이스 정의
+├── .github/plugin/marketplace.json  ← Copilot 마켓플레이스 카탈로그(우선 탐색 경로)
+├── .claude-plugin/marketplace.json ← 같은 카탈로그의 폴백 위치(Claude 형식)
 └── plugins/pstack/
     ├── .github/plugin/plugin.json  ← Copilot 플러그인 매니페스트(hooks 포함)
     ├── opencode/index.js           ← OpenCode 2 서버 플러그인
