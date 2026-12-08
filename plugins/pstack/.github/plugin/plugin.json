@@ -1,0 +1,37 @@
+{
+  "name": "pstack",
+  "displayName": "pstack (OpenCode 2 + GitHub Copilot)",
+  "version": "0.9.180",
+  "description": "If you want to go fast, go deep first. pstack helps you write less, but higher quality code. rigorous agent workflows you can parallelize with confidence. OpenCode 2 plugin and GitHub Copilot plugin in one repository. Original pstack by Lauren Tan (poteto). Port by Michael Denyer.",
+  "author": {
+    "name": "Michael Denyer",
+    "url": "https://github.com/michael-denyer"
+  },
+  "contributors": [
+    {
+      "name": "jdskdi2",
+      "url": "https://github.com/jdskdi2"
+    }
+  ],
+  "homepage": "https://github.com/jdskdi2/pstack-opencode-copilot",
+  "repository": "https://github.com/jdskdi2/pstack-opencode-copilot",
+  "license": "MIT",
+  "keywords": [
+    "pstack",
+    "poteto-mode",
+    "workflow",
+    "principles",
+    "agent-style",
+    "subagents",
+    "unslop",
+    "opencode",
+    "opencode-2",
+    "github-copilot",
+    "copilot-cli",
+    "skills",
+    "tdd",
+    "code-review",
+    "parallel-agents"
+  ],
+  "hooks": "hooks/copilot-hooks.json"
+}

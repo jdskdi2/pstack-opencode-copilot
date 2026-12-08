@@ -1,0 +1,10 @@
+{
+  "name": "pstack-opencode-copilot",
+  "version": "0.9.180",
+  "private": true,
+  "description": "pstack setup and plugin repository for OpenCode 2 and GitHub Copilot. OpenCode 2 reads the ./server export; Copilot reads .claude-plugin/marketplace.json and plugins/pstack/.github/plugin/plugin.json.",
+  "license": "MIT",
+  "exports": {
+    "./server": "./plugins/pstack/opencode/index.js"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  // OpenCode 2 예시 설정. 전역 설정은 보통 ~/.config/opencode/opencode.jsonc 입니다.
+  // 기존 파일이 있으면 아래 키만 병합하세요(파일을 통째로 덮어쓰지 마세요).
+  "$schema": "https://opencode.ai/config.json",
+
+  // pstack 서버 플러그인. `opencode plugin add 'github:jdskdi2/pstack-opencode-copilot#main'`을
+  // 실행하면 이 줄이 자동으로 추가됩니다. 직접 적을 때는 plugins(복수) 키를 씁니다.
+  "plugins": [
+    "github:jdskdi2/pstack-opencode-copilot#main"
+  ],
+
+  // 역할별 모델 시트를 세션 지침으로 읽어 들입니다. 파일을 먼저
+  // templates/opencode-pstack-models.md 에서 복사해 두세요.
+  "instructions": [
+    "~/.config/opencode/pstack-models.md"
+  ],
+
+  // 선택: 이 세션의 기본 모델. `opencode models`로 확인한 ID만 적으세요.
+  "model": "github-copilot/claude-sonnet-5.5"
+
+  // 참고: Windows에서는 경로를 C:/Users/<name>/.config/opencode/pstack-models.md 처럼
+  // 슬래시로 적거나, 실제 파일 경로로 바꿔 주세요.
+}

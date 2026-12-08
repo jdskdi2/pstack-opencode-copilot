@@ -1,0 +1,7 @@
+{
+  "name": "pstack",
+  "version": "0.9.180",
+  "private": true,
+  "description": "pstack plugin bundle (OpenCode 2 server plugin + GitHub Copilot plugin). Original pstack by Lauren Tan; port by Michael Denyer.",
+  "license": "MIT"
+}

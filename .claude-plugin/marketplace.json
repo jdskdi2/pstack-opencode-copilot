@@ -1,0 +1,16 @@
+{
+  "name": "pstack-opencode-copilot",
+  "owner": {
+    "name": "jdskdi2",
+    "url": "https://github.com/jdskdi2"
+  },
+  "description": "pstack for OpenCode 2 and GitHub Copilot. Rigorous agent workflows ported from cursor/plugins/pstack by Lauren Tan (poteto), via michael-denyer/pstack-claude (MIT).",
+  "plugins": [
+    {
+      "name": "pstack",
+      "source": "./plugins/pstack",
+      "description": "If you want to go fast, go deep first. pstack helps you write less, but higher quality code: rigorous agent workflows you can parallelize with confidence. Original pstack by Lauren Tan (poteto).",
+      "version": "0.9.180"
+    }
+  ]
+}
