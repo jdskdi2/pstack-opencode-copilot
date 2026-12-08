@@ -32,12 +32,12 @@ Windows에서는 Git Bash(또는 WSL)를 권장합니다. Copilot 훅은 PowerSh
 
 ```bash
 opencode plugin add 'github:jdskdi2/pstack-opencode-copilot#main'
-opencode plugin check 'github:jdskdi2/pstack-opencode-copilot#main'
 ```
 
 - `#main`은 브랜치를 따라갑니다. OpenCode는 시작 시 그리고 24시간마다 새 버전을 확인합니다.
 - 커밋 해시로 고정하면 자동 전진하지 않습니다. 고정했다면 `opencode plugin update`로 갱신하세요.
-- 설치 직후 `plugin check`가 "패키지 플러그인 없음"을 보고하면, 서버가 플러그인을 로드할 시간을 준 뒤 다시 확인합니다.
+- 설치 직후 `opencode plugin check`가 "no package plugins"라고 보고할 수 있습니다. **OpenCode 2.4.6에서 실제로 확인한 결과, 이때도 플러그인은 정상 로드되어 있었습니다.** 설치 성공은 아래 `opencode debug agents`로 확인하세요.
+- `opencode plugin add`는 설정 파일에 `"plugins"`(복수) 항목을 자동으로 써 줍니다.
 
 **플러그인이 등록하는 것 (확인됨)**
 
@@ -49,10 +49,18 @@ opencode plugin check 'github:jdskdi2/pstack-opencode-copilot#main'
 
 ```bash
 opencode debug agents
-opencode api get /api/skill
 ```
 
-`debug agents`에 4개 에이전트가 보이고, `/api/skill`의 `pstack-*` 경로가 `pstack-opencode-copilot` 캐시 경로를 가리키면 정상입니다. 같은 ID의 다른 스킬이 먼저 잡혀 있으면 그 스킬을 정리해야 합니다.
+OpenCode 2.4.6에서 `github:jdskdi2/pstack-opencode-copilot#main`을 설치한 뒤, 이 명령에 4개의 pstack 에이전트가 보이는 것을 확인했습니다.
+
+```text
+pstack:poteto-agent                                  subagent
+pstack:comment-sicko                                 subagent
+pstack:thermo-nuclear-review-subagent                subagent
+pstack:thermo-nuclear-code-quality-review-subagent   subagent
+```
+
+스킬까지 보려면 실행 중인 서버에 `opencode api get /api/skill`을 보냅니다(세션이 없으면 빈 목록일 수 있습니다). 같은 ID의 다른 스킬이 먼저 잡혀 있으면 그 스킬을 정리해야 합니다.
 
 **제거**
 
@@ -70,7 +78,7 @@ opencode plugin remove 'github:jdskdi2/pstack-opencode-copilot#main'
 git clone https://github.com/jdskdi2/pstack-opencode-copilot.git
 ```
 
-`~/.config/opencode/opencode.jsonc`의 `plugins`(복수) 배열에 **`plugins/pstack/opencode` 디렉터리의 절대 경로**를 추가합니다.
+`~/.config/opencode/opencode.json`(또는 `opencode.jsonc`)의 `plugins`(복수) 배열에 **`plugins/pstack/opencode` 디렉터리의 절대 경로**를 추가합니다.
 
 ```jsonc
 {
@@ -206,7 +214,7 @@ pstack의 각 스킬은 역할별 기본 모델을 이름으로 부릅니다. �
 ### 3.2 OpenCode 2 시트
 
 - 경로: `${XDG_CONFIG_HOME:-~/.config}/opencode/pstack-models.md`
-- 로드: `opencode.jsonc`의 `instructions` 배열에 그 경로를 추가
+- 로드: `opencode.json`(또는 `opencode.jsonc`)의 `instructions` 배열에 그 경로를 추가
 - 플러그인은 이 파일에서 **`session hook` 줄만** 직접 읽습니다. 역할 줄은 에이전트가 지침으로 읽습니다.
 
 ```bash

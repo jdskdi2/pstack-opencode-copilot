@@ -1,5 +1,5 @@
 {
-  // OpenCode 2 예시 설정. 전역 설정은 보통 ~/.config/opencode/opencode.jsonc 입니다.
+  // OpenCode 2 예시 설정. 전역 설정은 보통 ~/.config/opencode/opencode.json (또는 opencode.jsonc) 입니다.
   // 기존 파일이 있으면 아래 키만 병합하세요(파일을 통째로 덮어쓰지 마세요).
   "$schema": "https://opencode.ai/config.json",
 

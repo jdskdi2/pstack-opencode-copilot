@@ -26,22 +26,22 @@
 
 ```bash
 opencode plugin add 'github:jdskdi2/pstack-opencode-copilot#main'
-opencode plugin check 'github:jdskdi2/pstack-opencode-copilot#main'
 ```
 
 설치 후 OpenCode를 재시작하고 새 세션에서 확인합니다.
 
 ```bash
 opencode debug agents          # pstack:poteto-agent 등 4개가 보여야 합니다
-opencode api get /api/skill    # pstack- 로 시작하는 스킬 경로가 이 플러그인 소속인지 확인
 ```
+
+`opencode plugin check`가 "no package plugins"라고 보고해도, `debug agents`에 4개가 보이면 정상입니다(OpenCode 2.4.6에서 확인).
 
 모델 시트를 붙이려면:
 
 ```bash
 mkdir -p ~/.config/opencode
 cp templates/opencode-pstack-models.md ~/.config/opencode/pstack-models.md
-# ~/.config/opencode/opencode.jsonc 의 instructions 배열에
+# ~/.config/opencode/opencode.json (또는 opencode.jsonc) 의 instructions 배열에
 #   "~/.config/opencode/pstack-models.md"
 # 를 추가 (예시: templates/opencode.jsonc)
 ```
@@ -102,6 +102,15 @@ poteto-mode로 페이지를 바꿀 때 검색 필터가 초기화되는 버그�
     ├── lib/                        ← 모델 시트 파서
     └── models.json                 ← 역할 정의 원본
 ```
+
+## 검증 범위
+
+| 항목 | 결과 |
+|---|---|
+| OpenCode 2.4.6에서 `opencode plugin add 'github:jdskdi2/pstack-opencode-copilot#main'` | 설치 성공, `opencode debug agents`에 pstack 에이전트 4개 등록 확인 |
+| 플러그인 로직(스킬 69개·에이전트 4개 등록, `session hook` 토글) | OpenCode 2.4.6의 로더로 직접 로드해 확인 |
+| Copilot `SessionStart` 훅 | 이 저장소의 `hooks/session-start.sh`를 실제 실행해 라우팅 지침·모델 시트 주입 확인 |
+| Copilot CLI 설치 스모크 | **미실시** — 이 작업 환경에 `copilot` CLI가 없습니다. 매니페스트는 Copilot 문서의 스키마와 경로 규칙에 맞춰 두었습니다. |
 
 ## 주요 제약 (요약)
 
