@@ -310,13 +310,13 @@ To authenticate, you can use any of the following methods:
 
 ```bash
 # 0) 도구 준비 (Node가 없는 환경 기준)
-mkdir -p ~/.tools && cd ~/.tools
-# Node 20.x 바이너리를 받아 PATH에 추가한 뒤
+#    Node 20.x 바이너리를 받아 PATH에 추가한 뒤
+mkdir -p /tmp/pstack-tools && cd /tmp/pstack-tools
 npm i @opencode/cli@2.4.6
 
 # 1) 빈 HOME으로 격리
 export HOME=/tmp/pstack-verify-home && mkdir -p "$HOME"
-export PATH="$HOME/../node/bin:$PWD/node_modules/.bin:$PATH"
+export PATH="/tmp/pstack-tools/node_modules/.bin:$PATH"
 
 # 2) 설치와 등록 확인
 opencode plugin add 'github:jdskdi2/pstack-opencode-copilot#main'
