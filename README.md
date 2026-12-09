@@ -20,6 +20,8 @@
 
 `poteto-mode`에게 목표를 말하면 알맞은 워크플로를 고릅니다. 버그는 재현 → 원인 조사 → 수정 → 재검증 순으로, 기능은 설계 → 분해 → 위임 → 독립 리뷰 순으로 진행하고, 무엇을 확인했는지 증거와 함께 보고합니다.
 
+**검증 범위(2026-12-10):** OpenCode 2.4.6에서 설치·에이전트 4개·스킬 69개·라우팅·버그 수정 워크플로 1건·서브에이전트 호출·모델 시트까지 실제 실행으로 확인했습니다. GitHub Copilot은 설치와 스킬 69개 로드까지 확인했고, 세션 실행·훅 자동 실행은 인증이 없어 확인하지 못했습니다. 항목별 명령과 출력은 **[docs/VERIFICATION.md](docs/VERIFICATION.md)** 에 있습니다.
+
 ## 빠른 시작 — OpenCode 2
 
 **요구 사항:** OpenCode **2.x** (1.x 미지원), Bun(플러그인 로더에 포함), Git
@@ -50,7 +52,7 @@ cp templates/opencode-pstack-models.md ~/.config/opencode/pstack-models.md
 
 ## 빠른 시작 — GitHub Copilot
 
-**요구 사항:** GitHub Copilot CLI **1.0.87 ~ 1.0.92**에서 검증됨. CLI와 Copilot 앱은 `~/.copilot`을 공유합니다.
+**요구 사항:** Node.js가 PATH에 있어야 합니다(CLI가 npm 패키지입니다). 이 저장소는 Copilot CLI **1.0.92**에서 마켓플레이스 추가·설치·스킬 69개 로드까지 확인했습니다. CLI와 Copilot 앱은 `~/.copilot`을 공유합니다. 세션 실행에는 GitHub Copilot 인증이 필요합니다(`copilot` → `/login`).
 
 ```bash
 copilot plugin marketplace add jdskdi2/pstack-opencode-copilot
@@ -79,6 +81,15 @@ cp templates/copilot-pstack-models.md ~/.copilot/pstack-models.md
 ```text
 poteto-mode로 페이지를 바꿀 때 검색 필터가 초기화되는 버그를 고쳐줘.
 ```
+
+## 문서
+
+| 문서 | 내용 |
+|---|---|
+| [docs/SETUP.md](docs/SETUP.md) | 단계별 설치·설정·트러블슈팅 매뉴얼 |
+| [docs/VERIFICATION.md](docs/VERIFICATION.md) | 무엇을 어떤 명령으로 검증했고 무엇이 안 됐는지(검증 기록) |
+| [docs/BUILD.md](docs/BUILD.md) | 이 패키지의 구조와 구현, 배포·재동기화 방법 |
+| [docs/MIGRATION.md](docs/MIGRATION.md) | Cursor/Claude → OpenCode 2 · Copilot 이관 대응표와 함정 |
 
 ## 저장소 구조
 
@@ -109,8 +120,11 @@ poteto-mode로 페이지를 바꿀 때 검색 필터가 초기화되는 버그�
 |---|---|
 | OpenCode 2.4.6에서 `opencode plugin add 'github:jdskdi2/pstack-opencode-copilot#main'` | 설치 성공, `opencode debug agents`에 pstack 에이전트 4개 등록 확인 |
 | 플러그인 로직(스킬 69개·에이전트 4개 등록, `session hook` 토글) | OpenCode 2.4.6의 로더로 직접 로드해 확인 |
-| Copilot `SessionStart` 훅 | 이 저장소의 `hooks/session-start.sh`를 실제 실행해 라우팅 지침·모델 시트 주입 확인 |
-| Copilot CLI 설치 스모크 | **미실시** — 이 작업 환경에 `copilot` CLI가 없습니다. 매니페스트는 Copilot 문서의 스키마와 경로 규칙에 맞춰 두었습니다. |
+| OpenCode 2.4.6·2.5.1 실제 워크플로 | 실패하는 테스트가 있는 임시 리포에서 재현 → 수정 → 재검증 완료, `pstack:poteto-agent` 서브에이전트 호출 확인 |
+| OpenCode 라우팅 지침 주입 | 나가는 모델 요청 본문에서 지침 문자열 확인. 큰 작업에서 `pstack-poteto-mode` 자동 선택, 작은 작업에서는 선택 안 함 |
+| Copilot `SessionStart`·`PreToolUse` 훅 스크립트 | 설치된 플러그인에서 모의 입력으로 직접 실행해 `additionalContext`·`allow`/`deny` 출력 확인 |
+| Copilot CLI 1.0.92 설치 | `copilot plugin marketplace add` → `install` → `Installed 69 skills`, `copilot skill list`로 확인 |
+| Copilot 세션·훅 자동 실행 | **미실시** — 이 작업 환경에 Copilot 인증이 없습니다. `copilot -p`는 인증 오류로 멈춥니다. |
 
 ## 주요 제약 (요약)
 
@@ -118,7 +132,7 @@ poteto-mode로 페이지를 바꿀 때 검색 필터가 초기화되는 버그�
 - **OpenCode에는 effort 필드가 없습니다.** 모델 변형은 `providerID/modelID#variant`로만 지정합니다.
 - **OpenCode 서브에이전트는 `skill` 도구를 쓸 수 없습니다.** 브리프에 `poteto-mode/SKILL.md` 절대 경로를 넣어 읽게 합니다.
 - **Copilot은 플러그인 파일 접근을 워크스페이스로 제한합니다.** POSIX에서는 `PreToolUse` 훅이 플러그인 내부 읽기를 승인하지만, 훅이 없거나 Windows에서는 `--add-dir <플러그인 경로>`가 필요할 수 있습니다.
-- **Copilot CLI 1.0.92의 `copilot -p`**: computer-use 실험 배정이 캐시되면 비대화형 세션에서 플러그인 스킬이 로드되지 않습니다. 대화형 세션은 영향이 없고, 캐시 파일(`~/.cache/copilot/exp-cache.json`, macOS는 `~/Library/Caches/copilot/exp-cache.json`)을 지우면 다시 로드됩니다.
+- **Copilot CLI 1.0.92의 `copilot -p`**: computer-use 실험 배정이 캐시되면 비대화형 세션에서 플러그인 스킬이 로드되지 않는다는 보고가 원본 문서에 있습니다. 이 저장소에서는 인증 문제로 재현하지 못했습니다(미확인). 대화형 세션을 쓰거나 캐시 파일(`~/.cache/copilot/exp-cache.json`, macOS는 `~/Library/Caches/copilot/exp-cache.json`)을 지우면 다시 로드된다고 알려져 있습니다.
 - **스킬 목록 잘림(Copilot)**: 큰 플러그인의 스킬은 프롬프트에 일부만 나열되지만, 목록에 없어도 이름으로 로드됩니다.
 - **모델 시트 검증**: Copilot은 `skills/setup-pstack/scripts/check-sheet.sh`로 시트를 검사합니다. 저장된 모델이 아닌 `pstack:*` 에이전트 호출은 거부됩니다.
 
