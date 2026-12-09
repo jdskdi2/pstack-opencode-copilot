@@ -2,11 +2,13 @@
 
 이 문서는 이 저장소(`jdskdi2/pstack-opencode-copilot`)를 설치하고, 역할별 모델을 정하고, 막혔을 때 빠져나오는 절차를 순서대로 다룹니다.
 
-- 대상: OpenCode **2.x**, GitHub Copilot CLI/앱 (검증 버전 1.0.87 ~ 1.0.92)
+- 대상: OpenCode **2.x** (2.4.6에서 검증, 2.5.1에서도 동작 확인), GitHub Copilot CLI (설치는 1.0.92에서 확인, 세션 실행은 인증 필요로 미검증)
 - 원본/포팅: Lauren Tan(`cursor/plugins/pstack`, MIT) → Michael Denyer(`michael-denyer/pstack-claude`, MIT) → 이 저장소(재배포)
 - 라이선스·출처: [`../LICENSE`](../LICENSE), [`../NOTICE.md`](../NOTICE.md)
 
 > 표기 규칙: **확인됨** = 이 저장소의 파일 또는 원본 문서·소스에서 직접 확인한 내용. **미확인** = 확인하지 못했거나 버전에 따라 달라질 수 있는 내용.
+>
+> 실제 검증 명령과 출력은 [`VERIFICATION.md`](VERIFICATION.md)에, 패키지 구조는 [`BUILD.md`](BUILD.md)에, Cursor/Claude에서의 이관은 [`MIGRATION.md`](MIGRATION.md)에 있습니다.
 
 ---
 
@@ -17,7 +19,7 @@
 | OpenCode 2 | `opencode --version` | 2.x여야 합니다. 1.x는 플러그인 API가 다릅니다. |
 | Bun | `bun --version` | OpenCode가 플러그인 패키지를 Bun으로 설치합니다. |
 | Git | `git --version` | Git 패키지 설치에 사용합니다. |
-| Copilot CLI | `copilot --version` | 1.0.87 ~ 1.0.92에서 스모크 테스트됨. |
+| Copilot CLI | `copilot --version` | 1.0.92에서 마켓플레이스 추가·설치·스킬 로드 확인. Node.js가 PATH에 있어야 합니다. 세션 실행은 GitHub 인증 필요(미검증). |
 | 모델 접근 | OpenCode: `opencode models` / Copilot: 세션의 `task` 도구 `model` enum | **실제로 열거되는 모델만** 시트에 적습니다. |
 
 Windows에서는 Git Bash(또는 WSL)를 권장합니다. Copilot 훅은 PowerShell 어댑터도 제공하지만 일부 기능이 제한됩니다(2.4절).
@@ -51,7 +53,7 @@ opencode plugin add 'github:jdskdi2/pstack-opencode-copilot#main'
 opencode debug agents
 ```
 
-OpenCode 2.4.6에서 `github:jdskdi2/pstack-opencode-copilot#main`을 설치한 뒤, 이 명령에 4개의 pstack 에이전트가 보이는 것을 확인했습니다.
+OpenCode 2.4.6에서 `github:jdskdi2/pstack-opencode-copilot#main`을 설치한 뒤, 이 명령에 4개의 pstack 에이전트가 보이는 것을 확인했습니다. 2.5.1에서도 같습니다.
 
 ```text
 pstack:poteto-agent                                  subagent
@@ -60,7 +62,7 @@ pstack:thermo-nuclear-review-subagent                subagent
 pstack:thermo-nuclear-code-quality-review-subagent   subagent
 ```
 
-스킬까지 보려면 실행 중인 서버에 `opencode api get /api/skill`을 보냅니다(세션이 없으면 빈 목록일 수 있습니다). 같은 ID의 다른 스킬이 먼저 잡혀 있으면 그 스킬을 정리해야 합니다.
+스킬까지 보려면 실행 중인 세션에서 `skill` 도구로 `pstack-poteto-mode`를 불러 보는 것이 가장 확실합니다. `opencode api get /api/skill`은 **세션이 없으면 빈 목록**을 돌려주므로(실측) 이것만으로 미등록이라 판단하면 안 됩니다. 모델 요청에 실제로 들어간 목록은 `opencode api get "/api/experimental/session/<sessionID>/context/raw"`의 `skill-guidance` 파트에서 볼 수 있습니다. 같은 ID의 다른 스킬이 먼저 잡혀 있으면 그 스킬을 정리해야 합니다.
 
 **제거**
 
@@ -144,7 +146,10 @@ copilot plugin list
 
 세션에서 다음을 확인합니다.
 
-- 첫 메시지를 보내면 라우팅 지침이 컨텍스트에 들어옵니다(훅은 첫 메시지 제출 후, 첫 모델 턴 전에 실행).
+- 설치 직후에는 `copilot plugin list`에 `pstack@pstack-opencode-copilot (v0.9.180)`이 보입니다.
+- `copilot skill list`에 이 플러그인의 스킬 69개가 나옵니다(인증 없이 확인 가능).
+- 첫 메시지를 보내려면 GitHub Copilot 인증이 필요합니다. `copilot`을 실행해 `/login`을 하거나, `COPILOT_GITHUB_TOKEN`/`GH_TOKEN`/`GITHUB_TOKEN`을 설정합니다. 인증 없이 `copilot -p`를 실행하면 "Authentication token found but could not be validated" 또는 "No authentication information found"로 멈춥니다.
+- 인증 후 첫 메시지를 보내면 라우팅 지침이 컨텍스트에 들어옵니다(훅은 첫 메시지 제출 후, 첫 모델 턴 전에 실행).
 - `/pstack:poteto-mode` 같은 슬래시 명령이 보입니다.
 - 모델 시트가 없으면 첫 역할 스킬이 `setup-pstack`을 실행합니다.
 
@@ -172,7 +177,9 @@ copilot --add-dir "$HOME/.copilot/installed-plugins/pstack-opencode-copilot/psta
 
 ### 2.5 `copilot -p`(비대화형) 제약과 우회
 
-CLI 1.0.92에서 CLI가 computer-use 실험 배정을 캐시하면, `copilot -p` 세션은 플러그인 스킬을 하나도 나열하지 않고 `skill` 호출이 "Skill not found"를 반환합니다. **대화형 세션·훅·에이전트는 영향이 없습니다.**
+> 이 절은 원본 문서에 근거한 내용이며, 이 저장소의 검증 환경에서는 인증이 없어 재현하지 못했습니다(미확인).
+
+CLI 1.0.92에서 CLI가 computer-use 실험 배정을 캐시하면, `copilot -p` 세션은 플러그인 스킬을 하나도 나열하지 않고 `skill` 호출이 "Skill not found"를 반환한다고 알려져 있습니다. **대화형 세션·훅·에이전트는 영향이 없다고 합니다.**
 
 우회 순서:
 
@@ -330,7 +337,7 @@ session hook: off
 | 하는 일 | OpenCode 2 | GitHub Copilot |
 |---|---|---|
 | 스킬 호출 | `skill` 도구, `pstack-poteto-mode` | `skill` 도구, `poteto-mode`(접두사 없음) |
-| 사용자 명령 | 스킬 도구 호출 | `/pstack:poteto-mode` (CLI 1.0.89에서 bare `/<skill>`은 실패) |
+| 사용자 명령 | 스킬 도구 호출 | `/pstack:poteto-mode` (원본 문서에 bare `/<skill>` 실패 언급, 미확인) |
 | 에이전트 디스패치 | `subagent`(`agent`, `description`, `prompt`) | `task`(`agent_type`, `model`, `mode`, `name`, `prompt`) |
 | 병렬 실행 | `subagent` N회 | 한 응답에 `task` N회 |
 | 백그라운드 | `subagent`의 `background: true` + `sessionID` | `mode: "background"` + `read_agent`/`write_agent` |
@@ -359,7 +366,7 @@ poteto-mode로 결제 실패가 간헐적으로 나는 문제를 잡아줘. 재�
 | Copilot에서 스킬 목록이 잘려 보임 | 프롬프트 문자 예산 | 목록에 없어도 이름으로 로드됨. 그대로 호출 |
 | Copilot이 플러그인 파일 읽기에 권한을 물음 | 워크스페이스 밖 경로 | `--add-dir <플러그인 경로>` 또는 세션 중 `/add-dir`. Windows는 훅이 승인하지 못함 |
 | Copilot `task`가 모델을 거부 | 시트에 없는 모델 | 시트를 고치거나 `setup-pstack` 재실행. 다른 모델로 재시도 금지 |
-| `copilot -p`에서 "Skill not found" | 1.0.92 computer-use 실험 캐시 | 대화형 세션 사용 또는 `exp-cache.json` 삭제(2.5절) |
+| `copilot -p`에서 "Skill not found" | 1.0.92 computer-use 실험 캐시(원본 문서 근거, 미확인) | 대화형 세션 사용 또는 `exp-cache.json` 삭제(2.5절) |
 | Copilot 라우팅 지침이 안 보임 | 다른 플러그인과 컨텍스트 병합 이슈, Windows 실행 정책 | `~/.copilot/copilot-instructions.md`에 상시 지침 추가, 실행 정책 확인 |
 | `setup-pstack`이 시트를 안 씀 | `ask_user`가 없는 비대화형 세션 | 대화형 세션에서 다시 실행. 그 세션은 `inherit-parent`로 동작 |
 
