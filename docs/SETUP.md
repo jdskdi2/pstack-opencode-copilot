@@ -352,6 +352,67 @@ session hook: off
 poteto-mode로 결제 실패가 간헐적으로 나는 문제를 잡아줘. 재현부터 하고, 원인 조사하고, 고친 뒤 같은 케이스로 다시 검증해줘.
 ```
 
+### 4.1 실전 요청 예시 — 영상에서 확인된 형태
+
+같은 뜻이라도 문장을 어떻게 주느냐로 라우터가 고르는 플레이북이 달라집니다. 아래는 pstack 실제 사용을 보여주는 유튜브 영상(조회수 기준 충족 8편, 2026-12-10 확인)에서 화면에 나온 형태를 요약한 것입니다.
+
+**버그 수정 — 재현과 검증을 문장에 넣는다**
+
+```text
+poteto-mode 이 PR에는 스크롤이 가만히 있어도 750ms마다 어긋나는 버그가 있어.
+repro first, then fix and verify.
+```
+
+- 영상에서는 이 요청이 bug-fix 플레이북으로 라우팅되고, 실패를 먼저 재현하는 테스트를 쓴 뒤에야 수정이 시작됩니다. 완료 조건이 "검증됨"인지 "테스트 통과"인지에 따라 결과가 갈리므로, 같은 면에서 다시 보이는 것까지 요구하세요.
+
+**야간 실행 — 권한과 탈출구를 함께 준다**
+
+```text
+i'm going to bed. land the stack even if ci flakes. i want everything merged by morning.
+```
+
+- "지금 자러 간다"(세션 오버라이드) + "아침까지 머지"(완료 조건) + "CI가 흔들려도"(예외 허용) 형태입니다. 되돌리는 비용이 큰 작업이라면 머지는 사람이 남겨 두세요(2.7절 `autopilot-stack`).
+
+**기능 추가 — 설계 확정을 먼저 시킨다**
+
+```text
+poteto-mode 할 일에 마감일을 넣고 지난 항목은 빨간색으로 보이게 해줘.
+완료 조건: 새로고침해도 유지되고, 어제 날짜 항목이 빨간색으로 보인다.
+```
+
+- 영상 사례에서는 상태를 `completed`·`overdue` 불리언으로 따로 저장하지 않고, 완료 여부와 마감일만 저장한 뒤 지남을 날짜로 계산했습니다. 바로 이 판단을 `architect`가 먼저 확정합니다.
+
+**이해부터 — 고치기 전에 원인과 이유를 찾는다**
+
+```text
+how does the pagination state work in this screen?
+why was it built this way? check the commits and the PR discussion.
+```
+
+- `how`는 런타임 흐름을 추적하고, `why`는 연결된 MCP·CLI(Notion, Linear, Slack, Sentry 등)와 커밋·PR 기록을 뒤집니다. 영상에서 이 단계를 건너뛰고 바로 고치면 에이전트가 읽지도 않은 코드를 추정해 "고쳤다"고 보고하는 장면이 나옵니다.
+
+**OpenCode 2·Copilot에서 바꿔 쓸 때**
+
+- 위 문장은 그대로 두어도 되지만 호출만 다릅니다(4장 상단 표). 예: Copilot은 `/pstack:poteto-mode …`, OpenCode는 `skill` 도구에 `pstack-poteto-mode`와 같은 요청을 전달합니다.
+- 나머지 대상 목록이 준비되지 않았을 때는 프롬프트에 경로를 직접 적어 줍니다(`.../skills/poteto-mode/SKILL.md`). 서브에이전트가 `skill` 도구를 거부하는 경우가 있기 때문입니다(5장).
+
+### 4.2 검증된 영상 출처
+
+조회수 기준(한국 5만·해외 20만 이상)을 넘고, 실제 사용 화면을 보여주는 영상만 골랐습니다. 조회수는 2026-12-10 확인 값입니다.
+
+| 영상 (게시일) | 채널 | 조회수 | URL |
+|---|---|---|---|
+| 요즘 자꾸 뜨는 pstack 어설프게 말고 제대로 파헤쳐 보기 (2026-10-23) | 김플립 - LLM 코딩 | 216,828회 | https://www.youtube.com/watch?v=u2oDdU6z4Bw |
+| AI 코드 슬롭 안 만드는 법 (2026-11-15) | AgentOS | 303,534회 | https://www.youtube.com/watch?v=ueA116hO_ho |
+| 실제 Cursor 개발에 쓰이는 고품질 코딩 스킬, /Pstack 사용법 (2026-10-16) | AI학과 민둥이 | 6.5만회 | https://www.youtube.com/watch?v=gAt_rRweR7Q |
+| [한영자막] xAI GrokBot 워크숍 (2026-09-12) | Tech Bridge | 168,003회 | https://www.youtube.com/watch?v=jLKQp4SgGr0 |
+| All Code Is Slop (Except Mine) — Lauren Tan (2026-11-14) | AI Engineer | 254만회 | https://www.youtube.com/watch?v=O_zcc6Xl12g |
+| Pstack: How a Cursor Engineer Ships Code With AI (2026-10-15) | Eric Tech | 50만회 | https://www.youtube.com/watch?v=4wBVuj2an8E |
+| Pocock vs Pstack vs Osmani: Which Skill Pack Wins? (2026-10-07) | Rob Shocks | 29만회 | https://www.youtube.com/watch?v=sU9MW8Ycq2M |
+| Pstack Is Agent Overkill. Use It Anyway! (2026-09-08) | Rob Shocks | 21만회 | https://www.youtube.com/watch?v=lUhXa8GiXns |
+
+영상별 상세(어떤 앱에 어떤 순서로 돌렸고 무엇이 틀렸는지)는 [pstack 매뉴얼 2.9절](https://github.com/jdskdi2/pickle-research/blob/main/pstack/pstack-manual-opencode-copilot.md)에 정리했습니다.
+
 ---
 
 ## 5. 트러블슈팅

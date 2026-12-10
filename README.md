@@ -82,6 +82,28 @@ cp templates/copilot-pstack-models.md ~/.copilot/pstack-models.md
 poteto-mode로 페이지를 바꿀 때 검색 필터가 초기화되는 버그를 고쳐줘.
 ```
 
+## 실제 활용 예시 — 검증된 영상
+
+pstack을 실제로 돌리는 모습을 보여주는 유튜브 영상 중 조회수 기준(한국 5만·해외 20만 이상, 2026-12-10 확인)을 넘는 8편에서 확인한 공통 패턴입니다.
+
+1. **검증 스킬을 먼저 만든다.** 기능 추가 전에 `create-verification-skill`로 앱 실행·조작·증거 수집 경로를 만들어 둡니다.
+2. **요청은 한 줄 + 완료 조건.** `repro first, then fix and verify` 처럼 무엇을 보이면 끝인지 한 문장으로 붙입니다.
+3. **스킬은 골라 쓴다.** 라우터를 매번 거치지 않고 `how`, `blast-radius`, `create-verification-skill` 하나만 직접 불러도 됩니다.
+4. **비용은 대략 2배.** "30분 → 1시간, 토큰은 훨씬 많이"가 서로 다른 두 영상의 실측입니다. 대신 에이전트의 거짓 보고를 잡아냈다는 것이 두 사례의 공통 근거입니다.
+
+| 영상 | 채널 | 조회수 (2026-12-10) | URL |
+|---|---|---|---|
+| 요즘 자꾸 뜨는 pstack 어설프게 말고 제대로 파헤쳐 보기 (2026-10-23) | 김플립 - LLM 코딩 | 216,828회 | https://www.youtube.com/watch?v=u2oDdU6z4Bw |
+| AI 코드 슬롭 안 만드는 법 — PR 1만 개와 0.5% 되돌림 (2026-11-15) | AgentOS | 303,534회 | https://www.youtube.com/watch?v=ueA116hO_ho |
+| 실제 Cursor 개발에 쓰이는 고품질 코딩 스킬, /Pstack 사용법 (2026-10-16) | AI학과 민둥이 | 6.5만회 | https://www.youtube.com/watch?v=gAt_rRweR7Q |
+| [한영자막] AI 에이전트를 실전에서 제대로 신뢰하는 법 (xAI GrokBot 워크숍) (2026-09-12) | Tech Bridge | 168,003회 | https://www.youtube.com/watch?v=jLKQp4SgGr0 |
+| All Code Is Slop (Except Mine) — Lauren Tan, SpaceXSI (2026-11-14) | AI Engineer | 254만회 | https://www.youtube.com/watch?v=O_zcc6Xl12g |
+| Pstack: How a Cursor Engineer Ships Code With AI (2026-10-15) | Eric Tech | 50만회 | https://www.youtube.com/watch?v=4wBVuj2an8E |
+| Pocock vs Pstack vs Osmani: Which Skill Pack Wins? (2026-10-07) | Rob Shocks | 29만회 | https://www.youtube.com/watch?v=sU9MW8Ycq2M |
+| Pstack Is Agent Overkill. Use It Anyway! (2026-09-08) | Rob Shocks | 21만회 | https://www.youtube.com/watch?v=lUhXa8GiXns |
+
+영상별로 어떤 상황에 어떤 스킬을 묶었는지, 주의점까지 정리한 표는 [pstack 매뉴얼 2.9절](https://github.com/jdskdi2/pickle-research/blob/main/pstack/pstack-manual-opencode-copilot.md)에 있습니다. 영상은 모두 Cursor/Claude Code 환경이므로 OpenCode 2·Copilot에서는 4장의 호출 차이를 적용해야 합니다.
+
 ## 문서
 
 | 문서 | 내용 |
